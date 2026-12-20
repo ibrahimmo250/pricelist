@@ -124,6 +124,33 @@ table.calc input,#q-log select{border:1px solid var(--line);border-radius:6px;pa
 .gbox button{border:0;border-radius:10px;background:var(--ink);color:var(--surface);font:700 16px var(--f-body);padding:12px;cursor:pointer}
 .gerr{color:var(--warn);min-height:1.2em;margin:0}
 </style>
+
+<style>
+#qprint{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  body.printing>*:not(#qprint){display:none!important}
+  html,body.printing{background:#fff!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
+  body.printing #qprint{display:block;position:static;width:182mm;max-width:100%;margin:0 auto;color:#1a1a1a;font-size:10pt;direction:ltr;text-align:left}
+  #qprint .hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0b3c5d;padding-bottom:8px;margin-bottom:10px}
+  #qprint .hd img{max-height:60px;max-width:220px;object-fit:contain;display:block;margin-bottom:4px}
+  #qprint .co{font-size:15pt;font-weight:bold;color:#0b3c5d;margin-bottom:2px}
+  #qprint h1{font-size:16pt;margin:0;color:#0b3c5d}
+  #qprint .meta{font-size:9pt;color:#444;line-height:1.6;text-align:right}
+  #qprint .to{margin:6px 0 10px}
+  #qprint table{width:100%!important;min-width:0!important;max-width:100%!important;border-collapse:collapse;table-layout:fixed}
+  #qprint th,#qprint td{white-space:normal!important;word-wrap:break-word}
+  #qprint [dir=rtl]{text-align:right}
+  #qprint col.c1{width:15%} #qprint col.c2{width:27%} #qprint col.c3{width:26%} #qprint col.c4{width:7%} #qprint col.c5{width:12%} #qprint col.c6{width:13%}
+  #qprint th{text-align:center!important;background:#0b3c5d!important;color:#fff!important;padding:6px;font-size:8.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #qprint td{border-bottom:1px solid #d5dde5;padding:6px;text-align:center;font-size:9pt}
+  #qprint tr:nth-child(even) td{background:#f3f6f9;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #qprint td.l{text-align:left} #qprint td.ar{text-align:right} #qprint td.m{font-family:monospace;font-size:8.5pt}
+  #qprint .tot td{font-weight:bold;background:#e8eef4!important;border-top:2px solid #0b3c5d;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #qprint .ft{margin-top:14px;font-size:9pt;color:#333;line-height:1.7}
+  #qprint .ft b{color:#0b3c5d}
+}
+</style>
 </head>
 <body>
 <div class="gate" id="gate"><form class="gbox" id="gform">
@@ -180,11 +207,13 @@ table.calc input,#q-log select{border:1px solid var(--line);border-radius:6px;pa
         <label>الشركة في آخر العرض (اختياري)<input class="fld" id="q-sig" list="acclist" maxlength="60" placeholder="مثلاً: اسم الشركة"></label>
         <label>تعديل السعر على الكل %<input class="fld" id="q-adj" type="number" inputmode="decimal" step="0.5" value="0" title="-5 = خصم 5% · +3 = زيادة 3%"></label>
       </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0"><img id="q-logo-prev" alt="لوجو الموزع" hidden style="max-height:40px;max-width:140px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;padding:2px"><label class="btn ghost" id="q-logo-lbl" hidden style="cursor:pointer">🖼️ رفع لوجو الموزع<input type="file" id="q-logo" accept="image/png,image/jpeg" hidden></label><button class="btn ghost" type="button" id="q-logo-rm" hidden>شيل اللوجو</button><span class="note" id="q-logo-note" style="margin:0"></span></div>
       <p class="note">التعديل بـ − للخصم و + للزيادة، على السعر شامل الضريبة. العميل بيشوف السعر النهائي بس.</p>
       <input class="fld" id="q-search" placeholder="➕ ضيف منتج: ابحث بالاسم أو الكود…" style="margin-top:6px"><div class="sugg" id="q-sugg" style="margin-top:6px"></div>
       <div class="scroll" style="margin-top:10px"><table id="q-tab" class="calc"></table></div>
       <div class="oacts">
         <button class="btn" type="button" id="q-copy">📋 حفظ ونسخ للواتساب</button>
+        <button class="btn ghost" type="button" id="q-pdf">📄 PDF</button>
         <button class="btn ghost" type="button" id="q-xl">📥 Excel</button>
         <button class="btn ghost" type="button" id="q-new">🆕 عرض جديد</button>
       </div>
@@ -734,6 +763,40 @@ function drawOverview(){const box=$('#ovtab');if(!box)return;
   $('#ovnote').textContent=`الأرقام باليورو net (بعد المرتجعات) من الداش بورد لحد ${S.asof}. الحالة: 🟢 سحب في آخر 30 يوم · 🟡 من 31 لـ 60 · 🔴 أكتر من 60. الاتجاه = الشهر الأخير مقارنة بمتوسط الـ 3 شهور اللي قبله. % = المحقق ÷ التارجت: 🟢 85% وطالع · 🟡 60–85% · 🔴 أقل من 60%. % تارجت السنة = المحقق في الأرباع اللي ليها تارجت ÷ مجموع تارجتها.`+(Object.keys(det).length?'':' ارفع الداش بورد من تاب "التارجت والمبيعات" عشان يظهر آخر سحب والعائلات وPhilips/Ecolink.');
 }
 
+
+/* ---------- Quote PDF with distributor logo ---------- */
+function logoKey(co){let h=5381;for(const c of String(co||'').trim().toLowerCase())h=((h*33)^c.codePointAt(0))>>>0;return 'logo-'+h.toString(36)}
+function logoOf(co){co=String(co||'').trim();if(!co)return '';const v=SET[logoKey(co)];return typeof v==='string'&&/^data:image\/(png|jpeg);base64,/.test(v)?v:''}
+function phoneTxt(co){const r=LIVE&&LIVE.find(x=>String(x.co).trim().toLowerCase()===String(co||'').trim().toLowerCase());return r&&r.phone?String(r.phone).trim():''}
+function drawLogoRow(){const co=$('#q-sig').value.trim(),l=logoOf(co),img=$('#q-logo-prev');
+  img.hidden=!l;if(l)img.src=l;else img.removeAttribute('src');$('#q-logo-rm').hidden=!l;$('#q-logo-lbl').hidden=!co;
+  $('#q-logo-note').textContent=!co?'اختار الموزع في خانة "الشركة في آخر العرض" عشان ترفع اللوجو بتاعه.':l?'لوجو '+co+' ✓':'مفيش لوجو لـ '+co+' — ارفعه مرة واحدة ويتحفظ.'}
+function shrinkImg(file){return new Promise((ok,bad)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);
+  let w=im.naturalWidth,h=im.naturalHeight,s=Math.min(1,480/w,200/h),out='';
+  for(let t=0;t<6;t++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));const x=c.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/png');if(out.length>45000)out=c.toDataURL('image/jpeg',0.85);if(out.length<=45000)return ok(out);s*=0.75}
+  bad(new Error('big'))};im.onerror=()=>{URL.revokeObjectURL(u);bad(new Error('img'))};im.src=u})}
+async function saveLogo(co,v){SET[logoKey(co)]=v;ls('adm-set',SET);drawLogoRow();
+  try{await api('',{action:'setting',k:logoKey(co),v});$('#q-logo-note').textContent=v?'اتحفظ لوجو '+co+' ✓':'اتشال اللوجو ✓'}catch(e){$('#q-logo-note').textContent='اتحفظ على الجهاز ده بس — مش قادر أوصل للشيت.'}}
+$('#q-logo').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';const co=$('#q-sig').value.trim();if(!f||!co)return;
+  if(!/^image\//.test(f.type)){$('#q-logo-note').textContent='اختار صورة (PNG أو JPG).';return}
+  try{saveLogo(co,await shrinkImg(f))}catch(err){$('#q-logo-note').textContent='مش قادر أقرا الصورة دي — جرّب صورة تانية.'}});
+$('#q-logo-rm').onclick=()=>{const co=$('#q-sig').value.trim();if(co)saveLogo(co,'')};
+$('#q-sig').addEventListener('input',drawLogoRow);
+function quoteHtml(q){const co=q.sig||'',logo=logoOf(co),ph=phoneTxt(co),d=new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+  const rows=q.items.map(i=>`<tr><td class="m">${esc(i.code)}</td><td class="l">${esc(i.name)}</td><td class="ar" dir="rtl">${esc(i.ar||'')}</td><td>${Number(i.qty).toLocaleString('en-US')}</td><td>${egp(i.unit)}</td><td>${egp(i.unit*i.qty)}</td></tr>`).join('');
+  return `<div class="hd"><div>${logo?`<img src="${logo}" alt="${esc(co)}">`:co?`<div class="co">${esc(co)}</div>`:''}<h1>Price Quotation</h1></div>
+    <div class="meta" dir="rtl">${q.id?'رقم العرض: '+esc(q.id)+'<br>':''}التاريخ: ${d}</div></div>
+    <div class="to" dir="rtl"><b>العميل:</b> ${esc(q.customer)}</div>
+    <table><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup><tr><th>12NC</th><th>Material description</th><th>الوصف</th><th>Qty</th><th>Unit Price<br>incl. VAT</th><th>Total<br>incl. VAT</th></tr>${rows}
+    <tr class="tot"><td colspan="5" dir="rtl" style="text-align:right">الإجمالي شامل ضريبة 14% (ج.م)</td><td>${egp(q.total)}</td></tr></table>
+    <div class="ft" dir="rtl">الأسعار بالجنيه المصري وشاملة ضريبة القيمة المضافة 14%.${q.validity?'<br>الأسعار سارية لمدة '+esc(q.validity.replace(/^لمدة\s*/,''))+'.':''}${co?'<br><br><b>'+esc(co)+'</b>':''}${ph?'<br>تليفون: <span dir="ltr">'+esc(ph)+'</span>':''}</div>`}
+$('#q-pdf').onclick=async()=>{const b=$('#q-pdf');b.disabled=true;const q=await saveQuote();b.disabled=false;if(!q)return;
+  $('#qprint').innerHTML=quoteHtml(q);const t0=document.title;document.title=('Quotation '+(q.id||'')+' '+q.customer).trim();document.body.classList.add('printing');
+  const done=()=>{document.body.classList.remove('printing');document.title=t0;window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+  $('#q-msg').textContent=(q.unsaved?'':'اتحفظ برقم '+q.id+' — ')+'اختار "حفظ كـ PDF" من شاشة الطباعة.';
+  setTimeout(()=>window.print(),150)};
+
 /* ---------- Analysis ---------- */
 function monthKey(d){const x=new Date(d);return x.getFullYear()*12+x.getMonth()}
 function drawAnalysis(){
@@ -904,7 +967,7 @@ function saveQD(){QD.customer=$('#q-cust').value.trim();QD.validity=$('#q-valid'
 function addToQuote(code){const x=QD.lines.find(l=>l.code===code);if(x)x.qty++;else QD.lines.push({code,qty:1,adj:null});ls('adm-qd',QD);if(activeTab()==='quote')drawQuote();
   const p=PBY[code];$('#q-msg').textContent=p?`اتضاف ${p.name} لعرض السعر ✓`:''}
 function drawQuote(){
-  $('#q-cust').value=QD.customer||'';$('#q-valid').value=QD.validity||'';$('#q-sig').value=QD.sig||'';$('#q-adj').value=QD.adj||0;
+  $('#q-cust').value=QD.customer||'';$('#q-valid').value=QD.validity||'';$('#q-sig').value=QD.sig||'';$('#q-adj').value=QD.adj||0;try{drawLogoRow()}catch(e){}
   $('#qTitle').textContent=QD.id?'تعديل عرض '+QD.id:'عرض سعر جديد';
   let base=0,fin=0;
   $('#q-tab').innerHTML=QD.lines.length?'<tr><th>المنتج</th><th class="num">الكمية</th><th class="num">تعديل %</th><th class="num">السعر الأصلي</th><th class="num">السعر للعميل</th><th class="num">الإجمالي</th><th></th></tr>'+
@@ -1040,5 +1103,6 @@ Promise.all([loadOrders(),fetchDist(),loadData(),loadAnnQuiet()]).then(()=>{rend
 }
 </script>
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+<div id="qprint" aria-hidden="true"></div>
 </body>
 </html>
