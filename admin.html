@@ -151,6 +151,29 @@ table.calc input,#q-log select{border:1px solid var(--line);border-radius:6px;pa
   #qprint .ft b{color:#0b3c5d}
 }
 </style>
+
+<style>
+details.howto{margin-top:6px}
+details.howto summary{cursor:pointer;color:var(--muted);font-size:13px;list-style:none}
+details.howto summary::-webkit-details-marker{display:none}
+@media (max-width:600px){
+  .wrap{padding-top:8px}
+  .band{padding:10px 12px;border-radius:12px;flex-wrap:nowrap}
+  .band h1{font-size:17px}
+  .band .sm{font-size:11px}
+  .band button{flex:none;padding:3px 10px;font-size:13px}
+  .tabs{flex-wrap:wrap;overflow:visible;gap:5px;margin:10px 0}
+  .tab{padding:6px 11px;font-size:13px}
+  #ovtab,#ovtab tbody,#ovtab tr,#ovtab td{display:block;width:100%}
+  #ovtab tr:first-child{display:none}
+  #ovtab tr{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;background:var(--surface)}
+  #ovtab td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0!important;padding:3px 0!important;text-align:left;white-space:normal}
+  #ovtab td::before{content:attr(data-l);color:var(--muted);font-size:12px;font-weight:500;text-align:right;flex:none}
+  #ovtab td:first-child{font-size:16px;padding-bottom:6px!important;border-bottom:1px solid var(--line)!important;margin-bottom:4px}
+  #ovtab td:first-child::before,#ovtab td:last-child::before{content:none}
+  #ovtab td:last-child{justify-content:flex-end;padding-top:6px!important}
+}
+</style>
 </head>
 <body>
 <div class="gate" id="gate"><form class="gbox" id="gform">
@@ -271,9 +294,9 @@ table.calc input,#q-log select{border:1px solid var(--line);border-radius:6px;pa
   <section id="t-analysis" hidden>
     <div class="panel" style="margin-bottom:12px"><h2>حسابات محتاجة متابعة</h2><div id="risk"></div></div>
     <div class="panel" style="margin-bottom:12px"><h2>نشاط الموزعين على الموقع</h2><div class="scroll"><table id="act"></table></div></div>
-    <div class="panel"><h2>الأصناف الأكتر طلباً من الموقع</h2>
-      <div class="tools"><select id="topper" aria-label="الفترة"><option value="m">الشهر ده</option><option value="all">من الأول</option></select></div>
-      <div class="scroll"><table id="top"></table></div></div>
+    <div class="panel"><h2>الأصناف الأكتر مبيعاً (كل العملاء)</h2>
+      <div class="tools"><select id="topper" aria-label="الفترة"><option value="m">آخر شهر</option><option value="all">من أول السنة</option></select></div>
+      <div class="scroll"><table id="top"></table></div><p class="note">من الداش بورد، على كل العملاء (مش عملائك بس)، بالقيمة net بعد المرتجعات. "أكتر عميل" = اللي اشترى أكبر قيمة من الصنف ده، والنسبة = نصيبه من مشتريات العملاء للصنف ده.</p></div>
   </section>
 
   <section id="t-ann" hidden>
@@ -297,7 +320,7 @@ table.calc input,#q-log select{border:1px solid var(--line);border-radius:6px;pa
   </section>
 
   <section id="t-dist" hidden>
-    <div class="panel" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>📊 صورة الموزعين</h2><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost" id="mgmtBtn" type="button">📧 ملخص للإدارة</button><button class="btn ghost" id="tgtBtn" type="button">🎯 التارجت</button><button class="btn ghost" id="wBtn" type="button">👁 حسابات للمتابعة</button></span></div><div id="wEd" hidden style="margin:8px 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px"><b>حسابات بتابعها من غير ما يكون ليها دخول على الموقع</b><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0"><input class="fld" id="wIn" list="wNames" placeholder="اسم الحساب زي ما هو في الداش بورد" style="min-width:240px"><datalist id="wNames"></datalist><button class="btn" id="wAdd" type="button">إضافة</button><span class="note" id="wMsg" style="margin:0"></span></div><div id="wList"></div><p class="note" style="margin:6px 0 0">الحسابات دي بتظهر في الجدول بس — مش بتدخل في التارجت ولا إيميل الإدارة ولا أرقامك في تاب المبيعات.</p></div><p class="note" id="mgmtMsg" style="margin:4px 0"></p><div id="tgtEd" hidden style="margin:8px 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b>تارجت كل موزع بالربع (€)</b><select id="tgtYear"><option>2026</option><option>2027</option><option>2028</option></select></div><div class="scroll"><table id="tgtTab"></table></div><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="btn" id="tgtSave" type="button">حفظ</button><span class="note" id="tgtMsg" style="margin:0"></span></div></div><div class="scroll"><table id="ovtab"></table></div><p class="note" id="ovnote"></p></div>
+    <div class="panel" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>📊 صورة الموزعين</h2><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost" id="mgmtBtn" type="button">📧 ملخص للإدارة</button><button class="btn ghost" id="tgtBtn" type="button">🎯 التارجت</button><button class="btn ghost" id="wBtn" type="button">👁 حسابات للمتابعة</button></span></div><div id="wEd" hidden style="margin:8px 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px"><b>حسابات بتابعها من غير ما يكون ليها دخول على الموقع</b><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0"><input class="fld" id="wIn" list="wNames" placeholder="اسم الحساب زي ما هو في الداش بورد" style="min-width:240px"><datalist id="wNames"></datalist><button class="btn" id="wAdd" type="button">إضافة</button><span class="note" id="wMsg" style="margin:0"></span></div><div id="wList"></div><p class="note" style="margin:6px 0 0">الحسابات دي بتظهر في الجدول بس — مش بتدخل في التارجت ولا إيميل الإدارة ولا أرقامك في تاب المبيعات.</p></div><p class="note" id="mgmtMsg" style="margin:4px 0"></p><div id="tgtEd" hidden style="margin:8px 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b>تارجت كل موزع بالربع (€)</b><select id="tgtYear"><option>2026</option><option>2027</option><option>2028</option></select></div><div class="scroll"><table id="tgtTab"></table></div><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="btn" id="tgtSave" type="button">حفظ</button><span class="note" id="tgtMsg" style="margin:0"></span></div></div><div class="scroll"><table id="ovtab"></table></div><details class="howto"><summary>ℹ️ إزاي بتتحسب</summary><p class="note" id="ovnote"></p></details></div>
     <div class="dist" id="dlist"></div>
     <p class="note">"موقوف" بيقفل الطلبات وطلباتي والعروض من السيرفر على طول. عشان تقفل الأسعار نفسها كمان استخدم "🔒 قفل نهائي" أو "🔑 باسورد جديد".</p>
     <div class="panel" style="margin-top:12px"><h2>🔐 الباسوردات والتشفير</h2>
@@ -684,7 +707,7 @@ function famOf(g){g=String(g||'');
 function TG(){try{return typeof SET.dtgt==='string'?JSON.parse(SET.dtgt):(SET.dtgt||{})}catch(e){return {}}}
 function drawTgtEd(){const y=$('#tgtYear').value,t=TG()[y]||{};
   $('#tgtTab').innerHTML='<tr><th>الموزع</th><th class="num">Q1 (€)</th><th class="num">Q2 (€)</th><th class="num">Q3 (€)</th><th class="num">Q4 (€)</th><th class="num">السنة</th></tr>'+
-  D.dist.map(d=>{const v=t[d.co]||[0,0,0,0];return `<tr data-co="${esc(d.co)}"><td><b>${esc(d.co)}</b></td>${v.map((x,i)=>`<td><input type="number" min="0" step="1000" inputmode="numeric" data-q="${i}" value="${x||''}" style="width:110px"></td>`).join('')}<td class="num">${eur(v.reduce((a,b)=>a+(+b||0),0))}</td></tr>`}).join('')}
+  MYACC(+y).map(co=>({co})).map(d=>{const v=t[d.co]||[0,0,0,0];return `<tr data-co="${esc(d.co)}"><td><b>${esc(d.co)}</b></td>${v.map((x,i)=>`<td><input type="number" min="0" step="1000" inputmode="numeric" data-q="${i}" value="${x||''}" style="width:110px"></td>`).join('')}<td class="num">${eur(v.reduce((a,b)=>a+(+b||0),0))}</td></tr>`}).join('')}
 $('#tgtBtn').onclick=()=>{const e=$('#tgtEd');e.hidden=!e.hidden;if(!e.hidden){$('#tgtYear').value=String(new Date(DONE_FROM).getFullYear());drawTgtEd();$('#tgtMsg').textContent=''}};
 $('#tgtYear').onchange=drawTgtEd;
 $('#tgtTab').addEventListener('input',e=>{const tr=e.target.closest('tr');if(!tr)return;const s=[...tr.querySelectorAll('input')].reduce((a,i)=>a+(+i.value||0),0);tr.lastElementChild.textContent=eur(s)});
@@ -696,7 +719,7 @@ $('#tgtSave').onclick=async()=>{const y=$('#tgtYear').value,all=TG();all[y]={};
 
 
 function DSTAT(){const L=Math.max(0,new Date(DONE_FROM).getMonth()),Y=new Date(DONE_FROM).getFullYear(),Q=Math.floor(L/3),TY=TG()[Y]||{},det=S.det||{},el=(L%3)+1;
-  return D.dist.map(d=>{const a=d.co,m=M[a]||Array(12).fill(0),x=det[a]||null,tq=+((TY[a]||[])[Q])||0,qa=m.slice(Q*3,L+1).reduce((p,q)=>p+q,0);
+  return MYACC().map(a=>{const m=M[a]||Array(12).fill(0),x=det[a]||null,tq=+((TY[a]||[])[Q])||0,qa=m.slice(Q*3,L+1).reduce((p,q)=>p+q,0);
     const fc=qa/el*3,days=x&&x.last?Math.floor((Date.now()-new Date(x.last))/864e5):null;
     return {a,m,x,tq,qa,qp:tq?qa/tq:null,fc,fp:tq?fc/tq:null,el,days,last:x&&x.last,ytd:m.slice(0,L+1).reduce((p,q)=>p+q,0),gaps:x?FAMS.filter(f=>!(x.fam||[]).includes(f)):[],qn:'Q'+(Q+1),Y,L}})}
 async function copyMail(subj,txt,html,out){try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);out.textContent=`اتنسخ ✓ — الزقه في إيميل جديد في Outlook. العنوان: ${subj}`}
@@ -727,13 +750,19 @@ function drawVisitPick(){const box=$('#vpick');if(!box)return;const t0=Date.now(
 $('#vpick').addEventListener('click',e=>{const b=e.target.closest('[data-vp]');if(!b)return;$('#v-co').value=b.dataset.vp;$('#v-date').value=today();$('#vform').scrollIntoView({behavior:'smooth'});$('#v-notes').focus()});
 
 
+
+function OWN(){try{const w=typeof SET.own==='string'?JSON.parse(SET.own):(SET.own||[]);return Array.isArray(w)?w.filter(o=>o&&o.co):[]}catch(e){return []}}
+function MYACC(y){y=y||new Date(DONE_FROM).getFullYear();const base=D.dist.map(d=>d.co);
+  OWN().filter(o=>y>=(+o.from||0)).forEach(o=>{const k=Object.keys(M).find(z=>z.toUpperCase()===String(o.co).toUpperCase())||o.co;if(!base.some(c=>c.toUpperCase()===k.toUpperCase()))base.push(k)});return base}
+async function saveOwn(list){const v=JSON.stringify(list);SET.own=v;ls('adm-set',SET);drawWatch();drawOverview();try{await api('',{action:'setting',k:'own',v});$('#wMsg').textContent='اتحفظ ✓'}catch(e){$('#wMsg').textContent='اتحفظ على الجهاز ده بس — مش قادر أوصل للشيت.'}}
 function WATCH(){try{const w=typeof SET.watch==='string'?JSON.parse(SET.watch):(SET.watch||[]);return Array.isArray(w)?w:[]}catch(e){return []}}
 async function saveWatch(w){const v=JSON.stringify(w);SET.watch=v;ls('adm-set',SET);drawWatch();drawOverview();try{await api('',{action:'setting',k:'watch',v});$('#wMsg').textContent='اتحفظ ✓'}catch(e){$('#wMsg').textContent='اتحفظ على الجهاز ده بس — مش قادر أوصل للشيت.'}}
-function drawWatch(){const w=WATCH();$('#wList').innerHTML=w.length?w.map((n,i)=>`<span class="pill blue" style="margin:2px">${esc(n)} <button type="button" data-wdel="${i}" aria-label="شيل" style="border:0;background:none;cursor:pointer">✕</button></span>`).join(''):'<span class="note">مفيش حسابات للمتابعة.</span>';
+function drawWatch(){const w=WATCH(),own=OWN();$('#wList').innerHTML=w.length?w.map((n,i)=>{const o=own.find(x=>String(x.co).toUpperCase()===n.toUpperCase());return `<span class="pill blue" style="margin:2px">${esc(n)} ${o?'<small>⭐ من حساباتي من '+esc(o.from)+'</small> <button type="button" data-wown="'+i+'" style="border:0;background:none;cursor:pointer;text-decoration:underline">إلغاء</button>':'<button type="button" data-wown="'+i+'" style="border:0;background:none;cursor:pointer;text-decoration:underline">⭐ ضمّه لحساباتي</button>'} <button type="button" data-wdel="${i}" aria-label="شيل" style="border:0;background:none;cursor:pointer">✕</button></span>`}).join(''):'<span class="note">مفيش حسابات للمتابعة.</span>';
   $('#wNames').innerHTML=Object.keys(S.other||{}).filter(n=>!w.some(x=>x.toUpperCase()===n.toUpperCase())).map(n=>`<option value="${esc(n)}">`).join('')}
 $('#wBtn').onclick=()=>{const e=$('#wEd');e.hidden=!e.hidden;if(!e.hidden){drawWatch();$('#wMsg').textContent=''}};
 $('#wAdd').onclick=()=>{const n=$('#wIn').value.trim();if(!n)return;const w=WATCH();if(!w.some(x=>x.toUpperCase()===n.toUpperCase()))w.push(n);$('#wIn').value='';saveWatch(w)};
-$('#wList').addEventListener('click',e=>{const b=e.target.closest('[data-wdel]');if(!b)return;const w=WATCH();w.splice(+b.dataset.wdel,1);saveWatch(w)});
+$('#wList').addEventListener('click',e=>{const so=e.target.closest('[data-wown]');if(so){const n=WATCH()[+so.dataset.wown];if(!n)return;let own=OWN();const k=own.findIndex(x=>String(x.co).toUpperCase()===n.toUpperCase());if(k>=0)own.splice(k,1);else{const now=new Date();own.push({co:n,from:now.getMonth()===11?now.getFullYear()+1:now.getFullYear()})}saveOwn(own);return}
+  const b=e.target.closest('[data-wdel]');if(!b)return;const w=WATCH();w.splice(+b.dataset.wdel,1);saveWatch(w)});
 
 function drawOverview(){const box=$('#ovtab');if(!box)return;
   const mn=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -741,8 +770,8 @@ function drawOverview(){const box=$('#ovtab');if(!box)return;
   const pc=p=>p>=0.85?'ok':p>=0.6?'amb':'warn';
   const cell=v=>v<0?`<span class="pill warn" title="مرتجعات / credit note">−${eur(-v)}</span>`:(v?eur(v):'–');
   const OTH=S.other||{},oth=n=>{const k=Object.keys(OTH).find(z=>z.toUpperCase()===n.toUpperCase());return k?OTH[k]:null};
-  const accs=[...D.dist.map(d=>d.co),...WATCH().filter(w=>!D.dist.some(d=>d.co.toUpperCase()===w.toUpperCase())&&!M[w])];
-  const rows=accs.map(a=>{const isW=!D.dist.some(d=>d.co===a),o=isW?oth(a):null,m=isW?(o?o.m:Array(12).fill(0)):(M[a]||Array(12).fill(0)),x=isW?o:det[a];
+  const my=MYACC(),accs=[...my,...WATCH().filter(w=>!my.some(c=>c.toUpperCase()===w.toUpperCase())&&!M[w])];
+  const rows=accs.map(a=>{const isW=!my.includes(a),o=isW?oth(a):null,m=isW?(o?o.m:Array(12).fill(0)):(M[a]||Array(12).fill(0)),x=isW?o:det[a];
     const cur=m[L],prev=L?m[L-1]:0,base=m.slice(Math.max(0,L-3),L),avg=base.length?base.reduce((p,q)=>p+q,0)/base.length:0;
     const tr=!base.length?'':cur>avg*1.1&&cur>0?'<span class="pill ok">▲</span>':cur<avg*0.9?'<span class="pill warn">▼</span>':'<span class="pill amb">▬</span>';
     const ytd=m.slice(0,L+1).reduce((p,q)=>p+q,0),eco=x?x.eco.slice(0,L+1).reduce((p,q)=>p+q,0):null;
@@ -760,6 +789,7 @@ function drawOverview(){const box=$('#ovtab');if(!box)return;
       <td style="font-size:12px">${gaps===null?'–':gaps.length?gaps.map(esc).join('، '):'<span class="pill ok">كله ✓</span>'}</td>
       <td><a class="btn ghost" href="${wa}" target="_blank" rel="noopener">واتساب</a></td></tr>`});
   box.innerHTML=`<tr><th>الموزع</th><th>الحالة</th><th class="num">${mn[L]}</th><th class="num">${L?mn[L-1]:''}</th><th>الاتجاه</th><th class="num">تارجت ${qn}</th><th class="num">محقق ${qn}</th><th>%</th><th class="num">المتبقي</th><th>% تارجت السنة</th><th class="num">من أول السنة (€)</th><th>آخر سحب</th><th>مش بيشتري</th><th></th></tr>`+rows.join('');
+  {const hs=[...box.rows[0].cells].map(c=>c.textContent.trim());[...box.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.l=hs[i]||''}))}
   $('#ovnote').textContent=`الأرقام باليورو net (بعد المرتجعات) من الداش بورد لحد ${S.asof}. الحالة: 🟢 سحب في آخر 30 يوم · 🟡 من 31 لـ 60 · 🔴 أكتر من 60. الاتجاه = الشهر الأخير مقارنة بمتوسط الـ 3 شهور اللي قبله. % = المحقق ÷ التارجت: 🟢 85% وطالع · 🟡 60–85% · 🔴 أقل من 60%. % تارجت السنة = المحقق في الأرباع اللي ليها تارجت ÷ مجموع تارجتها.`+(Object.keys(det).length?'':' ارفع الداش بورد من تاب "التارجت والمبيعات" عشان يظهر آخر سحب والعائلات وPhilips/Ecolink.');
 }
 
@@ -821,13 +851,12 @@ function drawAnalysis(){
   drawTop();
 }
 function drawTop(){
-  const nowK=monthKey(new Date()),per=$('#topper').value,agg={};
-  ORD.filter(o=>o.status!=='Cancelled'&&(per==='all'||monthKey(o.date)===nowK)).forEach(o=>{let it=[];try{it=JSON.parse(o.items)}catch(e){}
-    it.forEach(i=>{const a=agg[i.code]||(agg[i.code]={code:i.code,name:i.name,qty:0,val:0,cos:new Set()});a.qty+=+i.qty;a.val+=i.qty*i.price;a.cos.add(o.co)})});
-  const L=Object.values(agg).sort((a,b)=>b.val-a.val).slice(0,10);
-  $('#top').innerHTML=L.length?'<tr><th>#</th><th>الكود</th><th>المنتج</th><th class="num">الكمية</th><th class="num">القيمة (ج.م)</th><th class="num">عدد الموزعين</th></tr>'+
-    L.map((a,i)=>`<tr><td>${i+1}</td><td class="en">${a.code}</td><td class="en">${esc(a.name)}</td><td class="num">${a.qty}</td><td class="num">${egp(a.val)}</td><td class="num">${a.cos.size}</td></tr>`).join('')
-    :'<tr><td class="empty">لسه مفيش طلبات في الفترة دي.</td></tr>';
+  const T0=S.top,per=$('#topper').value,mn=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  if(T0&&T0.lm)$('#topper').options[0].textContent='آخر شهر ('+mn[T0.lm-1]+')';
+  const L=T0?(per==='all'?T0.y:T0.m)||[]:[];const PC={};(D.prices||[]).forEach(p=>{PC[String(p.name).toUpperCase()]=p.code});
+  $('#top').innerHTML=L.length?'<tr><th>#</th><th>المنتج</th><th>الكود</th><th class="num">المبيعات (€)</th><th class="num">الكمية</th><th class="num">عدد العملاء</th><th>أكتر عميل بيطلبه</th></tr>'+
+    L.map((a,i)=>`<tr><td>${i+1}</td><td class="en">${esc(a[0])}</td><td class="en">${esc(PC[String(a[0]).toUpperCase()]||'–')}</td><td class="num">${eur(a[1])}</td><td class="num">${Number(a[2]).toLocaleString('en-US')}</td><td class="num">${a[3]}</td><td>${esc(a[4]||'–')}${a[5]?` <small>(${a[5]}%)</small>`:''}</td></tr>`).join('')
+    :'<tr><td class="empty">ارفع الداش بورد من تاب "التارجت والمبيعات" عشان تظهر الأصناف الأكتر مبيعاً.</td></tr>';
 }
 $('#topper').onchange=drawTop;
 
@@ -891,7 +920,6 @@ function renderToday(){
   <div class="kpis">
     <div class="kpi"><span class="l">فاضل لـ Q4 (لازم 100%)</span><span class="v">€${eur(n.q4left)}</span><div class="bar"><i style="width:${Math.min(100,n.q4/T[3]*100)}%;background:var(--${n.q4left?'amber':'ok'})"></i></div><span class="s">${pct(n.q4,T[3])} من ${E(T[3])}</span></div>
     <div class="kpi"><span class="l">محتاج في الأسبوع</span><span class="v">€${eur(perWeek)}</span><span class="s">باقي ${Math.round(weeksLeft*10)/10} أسبوع لآخر السنة</span></div>
-    <div class="kpi"><span class="l">لو كمّلت بنفس السرعة</span><span class="v">${pct(proj,T[3])}</span><span class="s">Q4 هيقفل حوالي ${E(proj)} · على داتا لحد ${esc(S.asof)}</span></div>
     <div class="kpi"><span class="l">Pipeline الشهر ده</span><span class="v">€${eur(ptot)}</span><span class="s">${ptg?`من تارجت ${E(ptg)} · ${pct(ptot,ptg)}`:'حط تارجت الشهر من تبويب Pipeline'} · اتسلم ${E(pdel)}</span></div>
   </div>
   <div class="grid2">
@@ -1070,12 +1098,15 @@ $('#dash').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)r
     const ws=wb.Sheets['Source'];if(!ws)throw new Error('مفيش شيت اسمه Source في الملف.');
     const rows=XLSX.utils.sheet_to_json(ws,{defval:null});
     const key=k=>Object.keys(rows[0]||{}).find(x=>x.trim().toUpperCase()===k);
-    const kg=key('ARTICLE_GROUP'),kmat=key('MATERIAL'),kc=key('SOLD_TO_PARTY'),km=key('FISCAL_MONTH'),ks=key('SALES'),kd=key('FISCAL_PERIOD_DATE - DAY'),ky=key('FISCAL_PERIOD_DATE - YEAR')||key('FISCAL_YEAR');
+    const kg=key('ARTICLE_GROUP'),kmat=key('MATERIAL'),kc=key('SOLD_TO_PARTY'),km=key('FISCAL_MONTH'),ks=key('SALES'),kq=key('QUANTITY'),kd=key('FISCAL_PERIOD_DATE - DAY'),ky=key('FISCAL_PERIOD_DATE - YEAR')||key('FISCAL_YEAR');
     if(!kc||!km||!ks)throw new Error('الأعمدة SOLD_TO_PARTY و FISCAL_MONTH و Sales مش موجودة.');
     const map={};D.dist.forEach(d=>{map[d.co.toUpperCase()]=d.co});ACC.forEach(a=>{map[a.toUpperCase()]=a});
     const alias=D.alias||{};
-    const mon={},det={};[...new Set([...ACC,...D.dist.map(d=>d.co)])].forEach(a=>{mon[a]=Array(12).fill(0);det[a]={eco:Array(12).fill(0),last:null,fam:{}}});let maxD=null;const oth={};
-    rows.forEach(r=>{const raw=String(r[kc]||'').trim(),c=raw.toUpperCase(),a0=alias[c]||map[c];const m=parseInt(r[km],10);
+    const mon={},det={};[...new Set([...ACC,...D.dist.map(d=>d.co)])].forEach(a=>{mon[a]=Array(12).fill(0);det[a]={eco:Array(12).fill(0),last:null,fam:{}}});let maxD=null;const oth={},tp={};
+    const OWNM={};OWN().forEach(o=>{OWNM[String(o.co).toUpperCase()]=o});
+    rows.forEach(r=>{const raw=String(r[kc]||'').trim(),c=raw.toUpperCase();let a0=alias[c]||map[c];const m=parseInt(r[km],10),yr=ky?parseInt(r[ky],10)||0:0;
+      if(!a0&&raw&&OWNM[c]&&yr>=(+OWNM[c].from||0)){a0=raw;if(!mon[raw]){mon[raw]=Array(12).fill(0);det[raw]={eco:Array(12).fill(0),last:null,fam:{}}}}
+      {const mt=String(kmat?r[kmat]||'':'').trim();if(mt&&raw&&m>=1&&m<=12&&!/serv\.\s*mat/i.test(mt)){const v0=Number(r[ks])||0,q0=kq?Number(r[kq])||0:0,t=tp[mt]||(tp[mt]={}),mo=t[m]||(t[m]={v:0,q:0,cu:{}});mo.v+=v0;mo.q+=q0;mo.cu[raw]=(mo.cu[raw]||0)+v0}}
       if(!a0&&raw&&m>=1&&m<=12&&!mon[raw]){oth[raw]=oth[raw]||{m:Array(12).fill(0),eco:Array(12).fill(0),last:null,fam:{}}}
       const a=a0,xo=!a0&&raw?oth[raw]:null;
       let dd=null;if(kd&&r[kd]&&m){dd=r[kd] instanceof Date?r[kd]:new Date(parseInt(r[ky],10)||new Date().getFullYear(),m-1,parseInt(r[kd],10));if(isNaN(dd))dd=null;else if(!maxD||dd>maxD)maxD=dd}
@@ -1088,12 +1119,15 @@ $('#dash').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)r
     const iso2=d=>d?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):null;
     const dt={};Object.keys(det).forEach(a=>{const x=det[a];dt[a]={eco:x.eco.map(v=>Math.round(v*100)/100),last:iso2(x.last),fam:Object.keys(x.fam).filter(f=>x.fam[f]>0)}});
     const ot={};Object.keys(oth).forEach(n=>{const x=oth[n];ot[n]={m:x.m.map(v=>Math.round(v*100)/100),eco:x.eco.map(v=>Math.round(v*100)/100),last:iso2(x.last),fam:Object.keys(x.fam).filter(f=>x.fam[f]>0)}});
-    const s={other:ot,det:dt,monthly:mon,asof:d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}),asofISO:iso};
+    let lmT=0;Object.values(tp).forEach(t=>Object.keys(t).forEach(k=>{if(+k>lmT)lmT=+k}));
+    const topOf=ms=>Object.keys(tp).map(n=>{let v=0,q=0;const cu={};ms.forEach(k=>{const o=tp[n][k];if(!o)return;v+=o.v;q+=o.q;Object.keys(o.cu).forEach(c=>cu[c]=(cu[c]||0)+o.cu[c])});const cs=Object.keys(cu).filter(c=>cu[c]>0).sort((a,b)=>cu[b]-cu[a]);return [n,Math.round(v),Math.round(q),cs.length,cs[0]||'',cs[0]?Math.round(cu[cs[0]]/cs.reduce((p,c)=>p+cu[c],0)*100):0]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,15);
+    const TOPS={lm:lmT,m:topOf([lmT]),y:topOf([1,2,3,4,5,6,7,8,9,10,11,12])};
+    const s={top:TOPS,other:ot,det:dt,monthly:mon,asof:d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}),asofISO:iso};
     const q4=Object.values(mon).reduce((x,v)=>x+v[9]+v[10]+v[11],0);
     box.innerHTML=`<div class="panel" style="margin-bottom:12px"><b>الملف اتقرا ✓</b> الداتا لحد <bdi dir="ltr">${iso}</bdi> · Q4 للخمس حسابات = <b>${E(q4)}</b>
       <div style="margin-top:8px;display:flex;gap:8px"><button class="btn" type="button" id="dok">اعتمد الأرقام دي</button><button class="btn ghost" type="button" id="dno">إلغاء</button></div></div>`;
     $('#dno').onclick=()=>box.innerHTML='';
-    $('#dok').onclick=async()=>{setSales(s);ls('adm-sales',s);renderSales();try{drawOverview()}catch(e){}box.innerHTML='<p class="note">اتحدّث ✓ جاري الحفظ في الشيت…</p>';
+    $('#dok').onclick=async()=>{setSales(s);ls('adm-sales',s);renderSales();try{drawTop()}catch(e){}try{drawOverview()}catch(e){}box.innerHTML='<p class="note">اتحدّث ✓ جاري الحفظ في الشيت…</p>';
       try{await api('',{action:'setting',k:'sales',v:JSON.stringify(s)});box.innerHTML='<p class="note">اتحدّث واتحفظ ✓ — هتلاقيه على أي جهاز.</p>'}catch(err){box.innerHTML='<p class="note">اتحدّث على الجهاز ده بس — مش قادر أحفظ في الشيت دلوقتي.</p>'}};
   }catch(err){box.innerHTML=`<p class="alert">مش قادر أقرا الملف: ${esc(err.message)}</p>`}
 });
