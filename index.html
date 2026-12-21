@@ -122,6 +122,8 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(22px,3.4vw,30px)
 .pop small{color:var(--muted)}
 .pop button{border:0;border-radius:10px;background:var(--accent);color:#fff;font:700 16px var(--f-body);padding:12px;cursor:pointer}
 .pop button:focus-visible{outline:3px solid var(--accent-soft);outline-offset:2px}
+.pop .nomore{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer}
+.pop .nomore input{width:18px;height:18px;accent-color:var(--accent);margin:0}
 
 .ds{border:1px solid var(--accent);color:var(--accent);background:var(--accent-soft);border-radius:6px;font:600 12.5px var(--f-body);padding:3px 10px;text-decoration:none}
 .ds:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -554,12 +556,13 @@ async function flush(){
 }
 addEventListener('online',flush);flush();
 
+const POP_SHOWN=[];
 function showPop(list){if(document.querySelector('.pop'))return;let seen=[];try{seen=JSON.parse(localStorage.getItem('pl-seen')||'[]')}catch(e){}
-  const a=list.find(x=>x.type==='popup'&&!seen.includes(x.id));if(!a)return;
+  const a=list.find(x=>x.type==='popup'&&!seen.includes(x.id)&&!POP_SHOWN.includes(x.id));if(!a)return;POP_SHOWN.push(a.id);
   const d=document.createElement('div');d.className='pop';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
-  d.innerHTML=`<div class="box"><div class="ic">📢</div><p></p>${a.until?'<small>لحد <bdi dir="ltr"></bdi></small>':''}<button type="button">تمام</button></div>`;
+  d.innerHTML=`<div class="box"><div class="ic">📢</div><p></p>${a.until?'<small>لحد <bdi dir="ltr"></bdi></small>':''}<button type="button">تمام</button><label class="nomore"><input type="checkbox"> ماتظهرليش الرسالة دي تاني</label></div>`;
   d.querySelector('p').textContent=a.text;if(a.until)d.querySelector('bdi').textContent=a.until;
-  const close=()=>{try{seen.push(a.id);localStorage.setItem('pl-seen',JSON.stringify(seen.slice(-50)))}catch(e){};d.remove();showPop(list)};
+  const close=()=>{if(d.querySelector('.nomore input').checked){try{seen.push(a.id);localStorage.setItem('pl-seen',JSON.stringify(seen.slice(-50)))}catch(e){}}d.remove();showPop(list)};
   d.querySelector('button').onclick=close;d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   document.body.appendChild(d);d.querySelector('button').focus()}
 function applyAnn(list){
