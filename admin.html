@@ -280,7 +280,7 @@ table.calc input,#q-log select{border:1px solid var(--line);border-radius:6px;pa
     <form class="panel" id="annform" style="margin-bottom:12px;display:grid;gap:10px">
       <h2>إضافة جديد</h2>
       <div class="tools" style="margin:0">
-        <select id="a-type" aria-label="النوع"><option value="banner">🔥 بانر عرض (فوق الصفحة)</option><option value="product">🔥 عرض على منتج</option><option value="notice">📢 رسالة للموزعين</option></select>
+        <select id="a-type" aria-label="النوع"><option value="banner">🔥 بانر عرض (فوق الصفحة)</option><option value="product">🔥 عرض على منتج</option><option value="notice">📢 رسالة للموزعين</option><option value="popup">📣 رسالة مهمة (تظهر Pop-up مرة واحدة)</option></select>
         <select id="a-co" aria-label="لمين"><option value="">كل الموزعين</option></select>
         <label class="note" for="a-until" style="margin:0">لحد</label><input id="a-until" type="date" style="flex:0 0 160px;min-width:0">
       </div>
@@ -834,7 +834,7 @@ $('#topper').onchange=drawTop;
 /* ---------- Offers & notices ---------- */
 $('#a-co').innerHTML='<option value="">كل الموزعين</option>'+D.dist.map(d=>`<option>${esc(d.co)}</option>`).join('');
 let PICK=[];
-const TYPES={banner:'🔥 بانر عرض',product:'🔥 عرض على منتج',notice:'📢 رسالة'};
+const TYPES={banner:'🔥 بانر عرض',product:'🔥 عرض على منتج',notice:'📢 رسالة',popup:'📣 رسالة مهمة (Pop-up)'};
 $('#a-type').onchange=()=>{$('#a-prod').hidden=$('#a-type').value!=='product'};
 $('#a-search').addEventListener('input',()=>{const t=norm($('#a-search').value).split(/\s+/).filter(Boolean);
   $('#a-sugg').innerHTML=t.length?P.filter(p=>t.every(x=>p.h.includes(x))&&!PICK.includes(p.code)).slice(0,8).map(p=>`<button type="button" data-c="${p.code}">${esc(p.name)}</button>`).join(''):''});

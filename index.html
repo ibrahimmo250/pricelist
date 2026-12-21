@@ -115,6 +115,14 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(22px,3.4vw,30px)
 .ann .notice{background:var(--accent-soft);color:var(--accent)}
 .ann .banner{background:var(--price-bg);color:var(--price)}
 .ann small{font-weight:500;opacity:.8;white-space:nowrap;margin-inline-start:auto}
+.pop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.pop .box{background:var(--surface);color:var(--ink);border-radius:16px;max-width:400px;width:100%;padding:22px 20px 18px;display:grid;gap:14px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.pop .ic{font-size:34px;line-height:1}
+.pop p{margin:0;font:600 17px/1.6 var(--f-display)}
+.pop small{color:var(--muted)}
+.pop button{border:0;border-radius:10px;background:var(--accent);color:#fff;font:700 16px var(--f-body);padding:12px;cursor:pointer}
+.pop button:focus-visible{outline:3px solid var(--accent-soft);outline-offset:2px}
+
 .ds{border:1px solid var(--accent);color:var(--accent);background:var(--accent-soft);border-radius:6px;font:600 12.5px var(--f-body);padding:3px 10px;text-decoration:none}
 .ds:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .copy{margin-inline-start:auto;border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;font:500 12px var(--f-mono);padding:3px 8px;cursor:pointer;direction:ltr}
@@ -171,6 +179,44 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);text-align:center}
 #myBtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;font:inherit;padding:2px 8px;cursor:pointer}
 @media (max-width:420px){.specs{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- Phone layout: tighter header so products show sooner ---------- */
+@media (max-width:600px){
+  .wrap{padding-block:8px 40px}
+  .band{padding:8px 12px;border-radius:12px;margin-bottom:10px;gap:6px}
+  .band .logo{padding:4px 8px;border-radius:6px}
+  .band .logo img{height:18px}
+  .band .by{font-size:10.5px}
+  header{gap:4px 12px;margin-bottom:4px}
+  h1{font-size:19px;line-height:1.35}
+  .sub{font-size:12px;margin:0}
+  .who{gap:6px;font-size:12.5px;flex-wrap:nowrap;width:100%}
+  .who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;direction:ltr;text-align:right}
+  .who button{flex:none}
+  .who button{padding:3px 8px;font-size:12px}
+  .vat{font-size:12px;padding:2px 8px}
+  .upd{font-size:11.5px}
+  .searchbar{padding-block:6px 4px}
+  #q{font-size:16px;padding:11px 0}
+  .hint{white-space:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:4px}
+  .hint::-webkit-scrollbar{display:none}
+  .brands{margin-top:6px;gap:5px}
+  .brand{min-height:38px;padding:4px 8px;font-size:13px}
+  .brand img{height:14px}
+  .chips{padding:6px 0 2px}
+  .chip{padding:5px 11px}
+  .count{margin:6px 2px}
+  .grid{gap:10px}
+  .card{padding:12px 13px;gap:8px}
+  .ar{font-size:15px}
+  .en{font-size:12px}
+  .price{padding:5px 9px}
+  .price strong{font-size:17px}
+  .specs{grid-template-columns:repeat(3,1fr)!important;gap:4px 8px}
+  .specs dt{font-size:11px}
+  .specs dd{font-size:13px}
+  .foot{padding-top:8px}
+}
 </style>
 
 </head>
@@ -507,13 +553,23 @@ async function flush(){
   flushing=false;
 }
 addEventListener('online',flush);flush();
+
+function showPop(list){if(document.querySelector('.pop'))return;let seen=[];try{seen=JSON.parse(localStorage.getItem('pl-seen')||'[]')}catch(e){}
+  const a=list.find(x=>x.type==='popup'&&!seen.includes(x.id));if(!a)return;
+  const d=document.createElement('div');d.className='pop';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  d.innerHTML=`<div class="box"><div class="ic">📢</div><p></p>${a.until?'<small>لحد <bdi dir="ltr"></bdi></small>':''}<button type="button">تمام</button></div>`;
+  d.querySelector('p').textContent=a.text;if(a.until)d.querySelector('bdi').textContent=a.until;
+  const close=()=>{try{seen.push(a.id);localStorage.setItem('pl-seen',JSON.stringify(seen.slice(-50)))}catch(e){};d.remove();showPop(list)};
+  d.querySelector('button').onclick=close;d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  document.body.appendChild(d);d.querySelector('button').focus()}
 function applyAnn(list){
   const today=new Date().toISOString().slice(0,10);
   list=(list||[]).filter(a=>!a.until||a.until>=today);
   OFF={};list.filter(a=>a.type==='product').forEach(a=>String(a.codes).split(/[\s,;]+/).filter(Boolean).forEach(c=>{OFF[c]=a}));
   const top=list.filter(a=>a.type!=='product');
   $('#ann').hidden=!top.length;
-  $('#ann').innerHTML=top.map(a=>`<div class="${a.type==='notice'?'notice':'banner'}"><span>${a.type==='notice'?'📢':'🔥'}</span><span>${esc(a.text)}</span>${a.until?`<small>لحد <bdi dir="ltr">${esc(a.until)}</bdi></small>`:''}</div>`).join('');
+  $('#ann').innerHTML=top.map(a=>`<div class="${a.type==='banner'?'banner':'notice'}"><span>${a.type==='banner'?'🔥':'📢'}</span><span>${esc(a.text)}</span>${a.until?`<small>لحد <bdi dir="ltr">${esc(a.until)}</bdi></small>`:''}</div>`).join('');
+  try{if(!$('#app').hidden)showPop(top)}catch(e){}
   $('#offChip').hidden=!Object.keys(OFF).length;
   if(fam==='🔥 العروض'&&!Object.keys(OFF).length)fam='الكل';
   run();
